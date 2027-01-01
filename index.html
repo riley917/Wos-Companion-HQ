@@ -641,15 +641,15 @@ footer{max-width:720px!important;margin:24px auto 0!important;color:var(--muted)
 </div>
 <div class="upgrade-group-head" data-upgrade-group="waracademy" onclick="toggleUpgradeGroup(this)"><div class="ugh-left"><span class="ugh-icon">🔬</span><div><h3>War Academy — T11 Helios &amp; T12 Exalted</h3><p>Interactive game-style research trees and exact resource planning.</p></div></div><span class="ugh-toggle">⌄</span></div><div class="notice" style="margin-top:18px"><b>🔎 Data verification standard:</b> Furnace FC step costs are recorded at the individual in-game stage level (FC1, FC1-1…FC10), rather than inferred by dividing tier totals. Current figures use the latest step-by-step Furnace table as the primary source, then compare aggregate/community tables. Where sources disagree — including FC6 and some published tier totals — WOS Companion flags the conflict instead of silently mixing datasets. Last research check: December 31, 2026.</div> <div class="card upgrade-resource-lab wa-game-calculator" id="fcT11T12Calculator" style="margin-top:18px">
 <div class="section-title"><div><h3>🔥 War Academy — T11 Helios &amp; T12 Exalted</h3><div class="muted">Interactive game-style research tree. Tap a research node to set your current and target levels, just like planning an upgrade in the War Academy.</div></div><span class="badge gold">GAME VIEW</span></div>
-<div class="notice wa-game-help"><b>How to use:</b> Choose T11 or T12, choose your troop type, then tap the research you want to upgrade. Blue shows your current progress, gold shows what you plan to add. The calculator totals the selected path automatically.</div>
+<div class="notice wa-game-help"><b>How to use:</b> Choose T11 or T12 and your troop type, then tap each research node. Set the exact <b>Current</b> and <b>Target</b> stages. Press <b>Apply Targets &amp; Calculate</b> to calculate only the levels between those two points — never the whole tree unless you deliberately target the whole tree.</div>
 <div class="wa-top-controls">
 <div class="wa-mode-tabs"><button class="wa-mode active" data-wa-mode="t11" onclick="setWAMode('t11')" type="button">☀️ T11 Helios</button><button class="wa-mode" data-wa-mode="t12" onclick="setWAMode('t12')" type="button">✨ T12 Exalted</button></div>
 <div class="wa-troop-tabs"><button class="wa-troop active" data-wa-troop="infantry" onclick="setWATroop('infantry')" type="button">🛡️ Infantry</button><button class="wa-troop" data-wa-troop="lancer" onclick="setWATroop('lancer')" type="button">⚔️ Lancer</button><button class="wa-troop" data-wa-troop="marksman" onclick="setWATroop('marksman')" type="button">🏹 Marksman</button></div>
 </div>
 <div class="wa-toolbar"><div><b id="waActiveTitle">☀️ T11 Helios — Infantry</b><small>Tap any node below to edit it.</small></div><div class="wa-toolbar-actions"><button class="btn" onclick="applyWAQuickGoal('unlock')" type="button">Unlock</button><button class="btn" onclick="applyWAQuickGoal('max')" type="button">Max Tree</button><button class="btn" onclick="resetWAPlanner()" type="button">Reset</button></div></div>
 <div class="wa-game-tree" id="waPlannerTree"></div>
-<div class="wa-summary-panel"><div class="wa-summary-head"><div><b>📋 Upgrade Plan</b><small>Updates as you select research.</small></div><button class="btn primary" onclick="runFurnaceFCT11T12Calc()" type="button">Calculate Exact Requirements</button></div><div id="fcCalcResults"></div></div>
-<div class="account-section wa-stock-panel"><h4>💰 Current stock <span class="muted">(optional)</span></h4><div class="sub">Enter your current materials if you want the plan to show your remaining shortfall.</div><div class="resource-mini"><div><label>Refined Fire Crystals</label><input id="rfcStock" min="0" placeholder="0" type="number"/></div><div><label>Fire Crystal Shards</label><input id="shardStock" min="0" placeholder="0" type="number"/></div><div><label>Steel</label><input id="steelStock" min="0" placeholder="0" type="number"/></div><div><label>Meat / Wood / Coal / Iron</label><input disabled="" id="basicStock" min="0" placeholder="Optional" type="number"/></div></div></div>
+<div class="wa-summary-panel"><div class="wa-summary-head"><div><b>📋 Upgrade Plan</b><small>Set Current → Target on the nodes you want, then apply the targets to calculate only those upgrades.</small></div><button class="btn primary" onclick="applyWATargetsAndCalculate()" type="button">Apply Targets &amp; Calculate</button></div><div id="fcCalcResults"></div></div>
+<div class="account-section wa-stock-panel"><h4>💰 Current stock <span class="muted">(optional)</span></h4><div class="sub">Enter what you already own. The result will show the exact requirement and the remaining amount you still need.</div><div class="resource-mini"><div><label>Fire Crystals</label><input id="fcStock" min="0" placeholder="0" type="number"/></div><div><label>Refined Fire Crystals</label><input id="rfcStock" min="0" placeholder="0" type="number"/></div><div><label>Fire Crystal Shards</label><input id="shardStock" min="0" placeholder="0" type="number"/></div><div><label>Steel</label><input id="steelStock" min="0" placeholder="0" type="number"/></div><div><label>Meat</label><input id="meatStock" min="0" placeholder="0" type="number"/></div><div><label>Wood</label><input id="woodStock" min="0" placeholder="0" type="number"/></div><div><label>Coal</label><input id="coalStock" min="0" placeholder="0" type="number"/></div><div><label>Iron</label><input id="ironStock" min="0" placeholder="0" type="number"/></div></div></div>
 <div class="notice" style="margin-top:12px"><b>Accuracy:</b> The tree follows the current T11 Helios and T12 Exalted research structure. T12 has five sequential Exalted gear tracks before the free Exalted troop node; later Molten research requires the appropriate prerequisites and War Academy level. Unsupported level costs remain flagged rather than guessed.</div>
 </div>
 <div class="upgrade-group-head" data-upgrade-group="calculators" onclick="toggleUpgradeGroup(this)"><div class="ugh-left"><span class="ugh-icon">🧮</span><div><h3>Calculators &amp; Upgrade Planning</h3><p>Roadmaps, comparisons, saved plans and target progression.</p></div></div><span class="ugh-toggle">⌄</span></div><div class="upgrade-polish-grid" style="margin-top:18px">
@@ -1940,16 +1940,71 @@ function waModalMax(which){const el=document.getElementById(which==='current'?'w
 function applyWANodeModal(){const modal=document.getElementById('waNodeModal'),type=modal.dataset.type,i=+modal.dataset.i,key=waMode==='t11'?'t11':'t12';waSet(key+'c',type,i,+document.getElementById('waModalCurrent').textContent);waSet(key+'t',type,i,+document.getElementById('waModalTarget').textContent);closeWANode();renderWarAcademyRows()}
 
 function readWA(group,type,nodes){const out=[];document.querySelectorAll(`[data-wa="${group}"][data-type="${type}"]`).forEach((e,i)=>out[i]=+e.value||0);return out.length===nodes.length?out:nodes.map(()=>0)}
-function calcWATroop(type){const t11=T11_NODES[type],t12=T12_NODES[type],c11=readWA('t11c',type,t11),g11=readWA('t11t',type,t11),c12=readWA('t12c',type,t12),g12=readWA('t12t',type,t12);let r={shards:0,steel:0,rfc:0,meat:0,wood:0,coal:0,iron:0,days:0,rows:[],warnings:[]};const calc=(nodes,curr,target,kind)=>nodes.forEach((n,i)=>{const from=Math.min(curr[i],n[1]),to=Math.min(target[i],n[1]);if(to<=from)return;for(let lv=from+1;lv<=to;lv++){const cost=exactCost(kind,type,n[0],lv);if(!cost){r.warnings.push(`${kind.toUpperCase()} ${n[0]} Lv.${lv} has no verified level-cost record loaded.`);continue;}Object.keys(r).forEach(k=>{if(typeof cost[k]==='number'&&k!=='rows'&&k!=='warnings')r[k]+=cost[k]});r.rows.push({kind,name:n[0],level:lv,from,to,cost});}});calc(t11,c11,g11,'t11');calc(t12,c12,g12,'t12');return r}
+function waPrereqs(kind,type,index){
+  const nodes=kind==='t12'?T12_NODES[type]:T11_NODES[type];
+  if(kind==='t11'){
+    if(index===1||index===2)return [[0,nodes[0][1]]];
+    if(index===3||index===4||index===5)return [[1,nodes[1][1]],[2,nodes[2][1]]];
+    if(index===6)return [[3,nodes[3][1]],[4,nodes[4][1]],[5,nodes[5][1]]];
+    if(index===7||index===8||index===9)return [[6,nodes[6][1]]];
+  }else{
+    if(index>=1&&index<=4)return [[index-1,nodes[index-1][1]]];
+    if(index===5)return [[0,nodes[0][1]],[1,nodes[1][1]],[2,nodes[2][1]],[3,nodes[3][1]],[4,nodes[4][1]]];
+    if(index>=6&&index<=9)return [[5,nodes[5][1]]];
+    if(index===10)return [[6,nodes[6][1]],[7,nodes[7][1]],[8,nodes[8][1]],[9,nodes[9][1]]];
+    if(index>=11&&index<=13)return [[10,nodes[10][1]]];
+    if(index>=14&&index<=17)return [[11,nodes[11][1]],[12,nodes[12][1]],[13,nodes[13][1]]];
+    if(index===18)return [[14,nodes[14][1]],[15,nodes[15][1]],[16,nodes[16][1]],[17,nodes[17][1]]];
+    if(index>=19&&index<=22)return [[18,nodes[18][1]]];
+  }
+  return [];
+}
+function calcWATroop(type){
+  const t11=T11_NODES[type],t12=T12_NODES[type],c11=readWA('t11c',type,t11),g11=readWA('t11t',type,t11),c12=readWA('t12c',type,t12),g12=readWA('t12t',type,t12);
+  let r={shards:0,steel:0,rfc:0,meat:0,wood:0,coal:0,iron:0,days:0,rows:[],warnings:[]};
+  const calc=(nodes,curr,target,kind)=>{
+    const planned=new Set();
+    const add=(i,from,to,prerequisite=false)=>{
+      const n=nodes[i];from=Math.min(from,n[1]);to=Math.min(to,n[1]);if(to<=from)return;
+      for(let lv=from+1;lv<=to;lv++){
+        const key=`${kind}:${i}:${lv}`;if(planned.has(key))continue;planned.add(key);
+        const cost=exactCost(kind,type,n[0],lv);
+        if(!cost){r.warnings.push(`${kind.toUpperCase()} ${n[0]} Lv.${lv} has no verified level-cost record loaded.`);continue;}
+        Object.keys(r).forEach(k=>{if(typeof cost[k]==='number'&&k!=='rows'&&k!=='warnings')r[k]+=cost[k]});
+        r.rows.push({kind,name:n[0],level:lv,from,to,cost,prerequisite});
+      }
+    };
+    nodes.forEach((n,i)=>{
+      const from=Math.min(curr[i],n[1]),to=Math.min(target[i],n[1]);if(to<=from)return;
+      const prereqs=waPrereqs(kind,type,i);
+      prereqs.forEach(([pi,need])=>{
+        if(curr[pi]<need){
+          r.warnings.push(`${n[0]} requires ${nodes[pi][0]} Lv.${need}. The calculator has included the missing prerequisite levels in this plan.`);
+          add(pi,curr[pi],need,true);
+        }
+      });
+      add(i,from,to,false);
+    });
+  };
+  calc(t11,c11,g11,'t11');calc(t12,c12,g12,'t12');return r
+}
+function applyWATargetsAndCalculate(){
+  // Apply is deliberately the point at which the player commits the displayed Current → Target choices.
+  // The calculator then sums only the individual levels between those two values.
+  renderWarAcademyRows();
+  runFurnaceFCT11T12Calc();
+}
 function runFurnaceFCT11T12Calc(){
   const selectedTypes=waTypes();
-  const stock={fc:+document.getElementById('fcStock')?.value||0,rfc:+document.getElementById('rfcStock')?.value||0,shards:+document.getElementById('shardStock')?.value||0,steel:+document.getElementById('steelStock')?.value||0};
-  let wa={shards:0,steel:0,rfc:0,meat:0,wood:0,coal:0,iron:0,days:0,rows:[],warnings:[]};
+  const stock={fc:+document.getElementById('fcStock')?.value||0,rfc:+document.getElementById('rfcStock')?.value||0,shards:+document.getElementById('shardStock')?.value||0,steel:+document.getElementById('steelStock')?.value||0,meat:+document.getElementById('meatStock')?.value||0,wood:+document.getElementById('woodStock')?.value||0,coal:+document.getElementById('coalStock')?.value||0,iron:+document.getElementById('ironStock')?.value||0};
+  let wa={shards:0,steel:0,rfc:0,meat:0,wood:0,coal:0,iron:0,fc:0,days:0,rows:[],warnings:[]};
   selectedTypes.forEach(type=>{const x=calcWATroop(type);for(const k of ['shards','steel','rfc','meat','wood','coal','iron','days'])wa[k]+=x[k];wa.rows.push(...x.rows.map(z=>({...z,type})));wa.warnings.push(...x.warnings)});
   const el=document.getElementById('fcCalcResults');if(!el)return;
-  const card=(label,val,own)=>`<div class="fc-result"><small>${label}</small><b>${fmt(val)}</b><div class="fc-short ${own>=val?'ok':'need'}">${own>=val?'✓ Covered':'Need '+fmt(Math.max(0,val-own))+' more'}</div></div>`;
+  const card=(label,val,own=0)=>`<div class="fc-result"><small>${label}</small><b>${fmt(val)}</b><div class="fc-short ${own>=val?'ok':'need'}">${own>=val?'✓ Covered':'Need '+fmt(Math.max(0,val-own))+' more'}</div></div>`;
   const hasRows=wa.rows.length>0;
-  el.innerHTML=`<div class="notice"><b>Your ${waMode==='t11'?'T11 Helios':'T12 Exalted'} plan</b> · ${selectedTypes.map(x=>x.charAt(0).toUpperCase()+x.slice(1)).join(', ')}. These are the resources for the levels you selected above.</div><div class="fc-result-grid">${card('Refined Fire Crystals',wa.rfc,stock.rfc)}${card('Fire Crystal Shards',wa.shards,stock.shards)}${card('Steel',wa.steel,stock.steel)}${card('Base research time',wa.days,0)}</div><div class="account-section" style="margin-top:12px"><h4>📋 Your selected research steps</h4><div class="sub">${hasRows?wa.rows.map(r=>`<div class="wa-result-row"><b>${r.type}</b> · ${r.kind.toUpperCase()} · ${r.name} <strong>Lv.${r.level}</strong><span>RFC ${fmt(r.cost.rfc)} · Shards ${fmt(r.cost.shards)} · Steel ${fmt(r.cost.steel)}${r.cost.days?' · '+r.cost.days.toFixed(1)+'d base time':''}</span></div>`).join(''):'Set a target above first — you only need to enter the lines you want to upgrade.'}</div>${wa.warnings.length?`<div class="notice" style="margin-top:10px">⚠️ ${[...new Set(wa.warnings)].join('<br>⚠️ ')}</div>`:''}</div>`;
+  const selectedSummary=hasRows?wa.rows.filter(r=>!r.prerequisite).map(r=>`${r.name} Lv.${r.level}`).join(', '):'No upgrades selected';
+  const prereqRows=wa.rows.filter(r=>r.prerequisite);
+  el.innerHTML=`<div class="notice"><b>${waMode==='t11'?'T11 Helios':'T12 Exalted'} — Applied Target Plan</b><br><small>${selectedSummary}</small><br><small>The totals below are calculated from the individual levels between each node's Current and Target stage.</small>${prereqRows.length?`<br><small>🔒 ${prereqRows.length} prerequisite upgrade level${prereqRows.length===1?'':'s'} automatically included.</small>`:''}</div><div class="fc-result-grid">${card('Fire Crystals',wa.fc,stock.fc)}${card('Refined Fire Crystals',wa.rfc,stock.rfc)}${card('Fire Crystal Shards',wa.shards,stock.shards)}${card('Steel',wa.steel,stock.steel)}${card('Meat',wa.meat,stock.meat)}${card('Wood',wa.wood,stock.wood)}${card('Coal',wa.coal,stock.coal)}${card('Iron',wa.iron,stock.iron)}${card('Base research time',wa.days,0)}</div><div class="account-section" style="margin-top:12px"><h4>📋 Individual upgrade costs</h4><div class="sub">${hasRows?wa.rows.map(r=>`<div class="wa-result-row"><b>${r.type}</b> · ${r.kind.toUpperCase()} · ${r.name} <strong>Lv.${r.level}</strong>${r.prerequisite?' <em>🔒 prerequisite</em>':''}<span>FC ${fmt(r.cost.fc)} · RFC ${fmt(r.cost.rfc)} · Shards ${fmt(r.cost.shards)} · Steel ${fmt(r.cost.steel)} · Meat ${fmt(r.cost.meat)} · Wood ${fmt(r.cost.wood)} · Coal ${fmt(r.cost.coal)} · Iron ${fmt(r.cost.iron)}${r.cost.days?' · '+r.cost.days.toFixed(1)+'d base time':''}</span></div>`).join(''):'Set a target above first — you only need to enter the nodes you want to upgrade.'}</div>${wa.warnings.length?`<div class="notice" style="margin-top:10px">⚠️ ${[...new Set(wa.warnings)].join('<br>⚠️ ')}</div>`:''}</div>`;
 }
 function openUpgradeCompare(){const p=document.getElementById('upgradeComparePanel');if(p){p.style.display='block';p.scrollIntoView({behavior:'smooth',block:'center'});}}
 function renderUpgradeCompare(){const a=document.getElementById('compareA')?.value.trim()||'Option A';const b=document.getElementById('compareB')?.value.trim()||'Option B';const out=document.getElementById('compareResults');if(!out)return;out.innerHTML=`<div class="grid grid-2"><div class="notice"><b>${a}</b><br><small>Enter the exact target in the relevant calculator to obtain verified cost, prerequisite and impact data.</small></div><div class="notice"><b>${b}</b><br><small>Enter the exact target in the relevant calculator to obtain verified cost, prerequisite and impact data.</small></div></div><div class="notice" style="margin-top:10px">💡 WOS Companion deliberately does not invent an impact score when the underlying exact dataset is unavailable.</div>`;}
