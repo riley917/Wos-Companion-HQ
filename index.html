@@ -984,7 +984,7 @@ function initSelects(){
 function leadersFor(gen,mode){mode=dataMode(mode);return (recommendations[gen]||recommendations[19])[mode]||(recommendations[gen]||recommendations[19]).rally}
 function recText(gen,mode){const r=ratioFor(gen,mode),ls=leadersFor(gen,mode),label=mode==='city'?'Attack Rally':mode==='stronghold'?'Stronghold Rally':mode==='counter'?'Counter Rally':'Garrison';return `Gen ${gen} ${label} recommendation: ${ls.join(' • ')} with ${r.join(' / ')} Infantry / Lancer / Marksman. This prioritizes the current community-tested hero roles and a strong troop mix; verify against your own battle reports.`}
 let leaderQueue=[];
-function updateBuilder(){const gen=+document.getElementById('genSelect').value||19,mode=document.getElementById('modeSelect').value,r=ratioFor(gen,mode),leaders=leadersFor(gen,mode);document.getElementById('formationInfo').innerHTML=`<div class="notice">${recText(gen,mode)}</div>`;document.getElementById('formation').innerHTML=leaders.slice(0,3).map((h,i)=>`<div class="slot selected"><div><img loading="lazy" decoding="async" src="${imgFor(h)}" onerror="this.src=fallback('${h.replace(/'/g,"\\'")}')"><b style="display:block;margin-top:5px">${h}</b><small>${CLASSES[h]} • Lead slot ${i+1}</small></div></div>`).join('')+Array.from({length:Math.max(0,(+document.getElementById('leaderCount').value||3)-3)},(_,i)=>`<div class="slot"><div><span style="font-size:26px">＋</span><small>Optional leader ${i+4}</small></div></div>`).join('');document.getElementById('ratioBoxes').innerHTML=[['Infantry',r[0]],['Lancer',r[1]],['Marksman',r[2]]].map(x=>`<div class="ratio-box"><b>${x[1]}%</b><span class="ratio-label">${x[0]}</span><div class="bar"><span style="width:${x[1]}%"></span></div></div>`).join('');document.getElementById('whySetup').innerHTML=`<p>${recText(gen,mode)}</p><p>Enemy generation: <b>${document.getElementById('enemySelect').value}</b>. Higher enemy generations generally require stronger, newer heroes and more optimized joiners. For an attack rally, keep the best rally-wide weapon effects in the three lead seats and use joiners for complementary first-skill buffs.</p>`;const modeLabel=mode==='city'?'Attack Rally':mode==='stronghold'?'Stronghold Rally':mode==='counter'?'Counter Rally':'Garrison';document.getElementById('dashGen').textContent=gen;document.getElementById('dashMode').textContent=modeLabel;document.getElementById('dashRatio').textContent=r.join(' / ');document.getElementById('dashLeaders').textContent=leaders.join(' • ');document.getElementById('readyGen').textContent='Gen '+gen;document.getElementById('readyMode').textContent=modeLabel;document.getElementById('readyRatio').textContent=r.join(' / ')+' I / L / M';document.getElementById('readyLeaders').textContent=leaders.slice(0,3).join(' • ');document.getElementById('readyTitle').textContent='Gen '+gen+' '+modeLabel+' Battle Plan';document.getElementById('readySubtitle').textContent='Recommended starting setup based on the selected generation and battle mode. Validate against your own heroes, buffs and battle reports.';renderQueue(leaders);updateBattleReady();}
+function updateBuilder(){const gen=+document.getElementById('genSelect').value||19,mode=document.getElementById('modeSelect').value,r=ratioFor(gen,mode),leaders=leadersFor(gen,mode);document.getElementById('formationInfo').innerHTML=`<div class="notice">${recText(gen,mode)}</div>`;document.getElementById('formation').innerHTML=leaders.slice(0,3).map((h,i)=>`<div class="slot selected"><div><img loading="lazy" decoding="async" src="${imgFor(h)}" onerror="this.src=fallback('${h.replace(/'/g,"\\'")}')"><b style="display:block;margin-top:5px">${h}</b><small>${CLASSES[h]} • Lead slot ${i+1}</small></div></div>`).join('')+Array.from({length:Math.max(0,(+document.getElementById('leaderCount').value||3)-3)},(_,i)=>`<div class="slot"><div><span style="font-size:26px">＋</span><small>Optional leader ${i+4}</small></div></div>`).join('');document.getElementById('ratioBoxes').innerHTML=[['Infantry',r[0]],['Lancer',r[1]],['Marksman',r[2]]].map(x=>`<div class="ratio-box"><b>${x[1]}%</b><span class="ratio-label">${x[0]}</span><div class="bar"><span style="width:${x[1]}%"></span></div></div>`).join('');document.getElementById('whySetup').innerHTML=`<p>${recText(gen,mode)}</p><p>Enemy generation: <b>${document.getElementById('enemySelect').value}</b>. Higher enemy generations generally require stronger, newer heroes and more optimized joiners. For an attack rally, keep the best rally-wide weapon effects in the three lead seats and use joiners for complementary first-skill buffs.</p>`;const modeLabel=mode==='city'?'Attack Rally':mode==='stronghold'?'Stronghold Rally':mode==='counter'?'Counter Rally':'Garrison';(document.getElementById('dashGen')||{}).textContent=gen;(document.getElementById('dashMode')||{}).textContent=modeLabel;(document.getElementById('dashRatio')||{}).textContent=r.join(' / ');(document.getElementById('dashLeaders')||{}).textContent=leaders.join(' • ');(document.getElementById('readyGen')||{}).textContent='Gen '+gen;(document.getElementById('readyMode')||{}).textContent=modeLabel;(document.getElementById('readyRatio')||{}).textContent=r.join(' / ')+' I / L / M';(document.getElementById('readyLeaders')||{}).textContent=leaders.slice(0,3).join(' • ');(document.getElementById('readyTitle')||{}).textContent='Gen '+gen+' '+modeLabel+' Battle Plan';(document.getElementById('readySubtitle')||{}).textContent='Recommended starting setup based on the selected generation and battle mode. Validate against your own heroes, buffs and battle reports.';renderQueue(leaders);updateBattleReady();}
 function renderQueue(leaders){const list=leaderQueue.length?leaderQueue:leaders;document.getElementById('leaderQueue').innerHTML=list.map((h,i)=>`<div class="kpi"><span><b>${i+1}.</b> ${h} <span class="muted small">${CLASSES[h]||''}</span></span><button class="btn small" onclick="removeLeader(${i})">Remove</button></div>`).join('')}
 function addLeader(){const gen=+document.getElementById('genSelect').value||19;const candidates=leadersFor(gen,'rally');const next=candidates[leaderQueue.length%3];leaderQueue.push(next);renderQueue(candidates);toast('Leader added to queue');}
 function removeLeader(i){leaderQueue.splice(i,1);updateBuilder()}
@@ -1342,7 +1342,7 @@ function sortOtherEventCardsAlphabetically(){
 const oldGo=go;go=function(page){oldGo(page);document.querySelectorAll('#mobileNav button').forEach(b=>b.classList.toggle('active',b.getAttribute('onclick')?.includes(`'${page}'`)));if(page==='heroes'){renderHeroes();renderComparePicker();renderCompare()}if(page==='command'){fillCommandSelects();loadRoster();loadHistory();buildCounter()}};
 if(localStorage.getItem('wos-theme')==='frost')document.body.classList.add('frost');
 
-function runHQSearch(){const q=(document.getElementById('hqSearch')?.value||'').trim().toLowerCase();const box=document.getElementById('hqSearchResults');if(!box)return;if(!q){box.innerHTML='';return;}const results=[];const events=Object.entries(EVENT_DATA||{});events.forEach(([k,d])=>{const hay=[d.title,d.summary,d.desc,d.guideTitle,...(d.guide||[]).flat()].join(' ').toLowerCase();if(hay.includes(q))results.push({type:'Event',title:d.title,desc:d.summary||'Open event guide and planner.',action:`openEvent('${k}')`});});(allHeroes||[]).forEach(h=>{if(h.name.toLowerCase().includes(q)||String(h.gen).includes(q)||h.class.toLowerCase().includes(q))results.push({type:'Hero',title:h.name,desc:`Gen ${h.gen} • ${h.class} • ${h.rarity}`,action:`go('heroes');setTimeout(()=>heroInfo('${h.name.replace(/'/g,"\\'")}'),120)`});});const extras=[['Hero Comparison','Compare up to three Mythic heroes.','go(\'heroes\')'],['PvP Leader Rankings','Rally, Garrison and Counter Rally priorities.','go(\'heroes\')'],['Joiner Tier Lists','Ranked joiner priorities by generation and join type.','go(\'heroes\')'],['Sunfire Battle Tools','Rally Setup, Timing and Battle Command Centre.','go(\'events\');openEvent(\'sunfire\',true)'],['Frostdragon Tyrant Battle Tools','Rally Setup, Timing and Battle Command Centre.','go(\'events\');openEvent(\'tyrant\',true)']];extras.forEach(x=>{if(x[0].toLowerCase().includes(q)||x[1].toLowerCase().includes(q))results.push({type:'HQ',title:x[0],desc:x[1],action:x[2]});});box.innerHTML=results.slice(0,12).map(r=>`<button class="search-result" onclick="${r.action}"><b>${r.title}</b><span>${r.type} · ${r.desc}</span></button>`).join('')||'<div class="empty">No results found.</div>';}function clearHQSearch(){const i=document.getElementById('hqSearch');if(i)i.value='';runHQSearch();}function renderSavedPlans(){const box=document.getElementById('savedPlanList');if(!box)return;const rows=[];Object.keys(EVENT_DATA||{}).forEach(k=>{const d=JSON.parse(localStorage.getItem('wos-event-'+k)||'{}');if(d.planName)rows.push({k,title:d.planName,event:EVENT_DATA[k].title,date:d.savedAt});});box.innerHTML=rows.length?rows.sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,8).map(r=>`<div class="saved-plan"><div><b>${escHtml(r.title)}</b><small>${escHtml(r.event)}</small></div><button class="btn small" onclick="go('events');openEvent('${r.k}',true)">Open</button></div>`).join(''):'<div class="empty">No saved plans yet. Save a plan inside an event to see it here.</div>';}dismissGuide(false);initSelects();renderJoiners();renderHeroes();renderTiers();updateBuilder();buildTiming();renderCastle();fillCommandSelects();loadRoster();loadHistory();buildCounter();document.getElementById('heroCount').textContent=allHeroes.length;openEvent('sunfire',true);renderSavedPlans();
+function runHQSearch(){const q=(document.getElementById('hqSearch')?.value||'').trim().toLowerCase();const box=document.getElementById('hqSearchResults');if(!box)return;if(!q){box.innerHTML='';return;}const results=[];const events=Object.entries(EVENT_DATA||{});events.forEach(([k,d])=>{const hay=[d.title,d.summary,d.desc,d.guideTitle,...(d.guide||[]).flat()].join(' ').toLowerCase();if(hay.includes(q))results.push({type:'Event',title:d.title,desc:d.summary||'Open event guide and planner.',action:`openEvent('${k}')`});});(allHeroes||[]).forEach(h=>{if(h.name.toLowerCase().includes(q)||String(h.gen).includes(q)||h.class.toLowerCase().includes(q))results.push({type:'Hero',title:h.name,desc:`Gen ${h.gen} • ${h.class} • ${h.rarity}`,action:`go('heroes');setTimeout(()=>heroInfo('${h.name.replace(/'/g,"\\'")}'),120)`});});const extras=[['Hero Comparison','Compare up to three Mythic heroes.','go(\'heroes\')'],['PvP Leader Rankings','Rally, Garrison and Counter Rally priorities.','go(\'heroes\')'],['Joiner Tier Lists','Ranked joiner priorities by generation and join type.','go(\'heroes\')'],['Sunfire Battle Tools','Rally Setup, Timing and Battle Command Centre.','go(\'events\');openEvent(\'sunfire\',true)'],['Frostdragon Tyrant Battle Tools','Rally Setup, Timing and Battle Command Centre.','go(\'events\');openEvent(\'tyrant\',true)']];extras.forEach(x=>{if(x[0].toLowerCase().includes(q)||x[1].toLowerCase().includes(q))results.push({type:'HQ',title:x[0],desc:x[1],action:x[2]});});box.innerHTML=results.slice(0,12).map(r=>`<button class="search-result" onclick="${r.action}"><b>${r.title}</b><span>${r.type} · ${r.desc}</span></button>`).join('')||'<div class="empty">No results found.</div>';}function clearHQSearch(){const i=document.getElementById('hqSearch');if(i)i.value='';runHQSearch();}function renderSavedPlans(){const box=document.getElementById('savedPlanList');if(!box)return;const rows=[];Object.keys(EVENT_DATA||{}).forEach(k=>{const d=JSON.parse(localStorage.getItem('wos-event-'+k)||'{}');if(d.planName)rows.push({k,title:d.planName,event:EVENT_DATA[k].title,date:d.savedAt});});box.innerHTML=rows.length?rows.sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,8).map(r=>`<div class="saved-plan"><div><b>${escHtml(r.title)}</b><small>${escHtml(r.event)}</small></div><button class="btn small" onclick="go('events');openEvent('${r.k}',true)">Open</button></div>`).join(''):'<div class="empty">No saved plans yet. Save a plan inside an event to see it here.</div>';}dismissGuide(false);initSelects();renderJoiners();renderHeroes();renderTiers();updateBuilder();buildTiming();renderCastle();fillCommandSelects();loadRoster();loadHistory();buildCounter();document.getElementById('heroCount').textContent=allHeroes.length;addEventListener('DOMContentLoaded',()=>openEvent('sunfire',true));renderSavedPlans();
 
 
 function toggleUpgradeGroup(head){
@@ -2065,4 +2065,222 @@ document.addEventListener('click',function(e){if(e.target.closest('#nav button')
 })();
 </script>
 <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+<style id="hq-calc">
+@media(max-width:700px){
+#waPlannerTree .wa-tree-stage{min-width:0!important;width:100%!important;box-sizing:border-box;padding:10px 6px!important}
+#waPlannerTree .wa-tree-row{display:grid!important;gap:6px!important;width:100%!important;min-width:0!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;justify-content:center}
+#waPlannerTree .wa-tree-row.one{grid-template-columns:minmax(0,50%)!important}
+#waPlannerTree .wa-tree-row.two,#waPlannerTree .wa-tree-row.four{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+#waPlannerTree .wa-node{width:100%!important;min-width:0!important;max-width:none!important;box-sizing:border-box;padding:8px 4px!important;overflow-wrap:anywhere;font-size:11px!important}
+#waPlannerTree .wa-node *{font-size:inherit;max-width:100%}
+#waPlannerTree .wa-node-icon{width:40px!important;height:40px!important;font-size:20px!important}
+#waPlannerTree .wa-node-icon *{font-size:20px!important}
+}
+.uc-pips{color:#ff4a43;letter-spacing:2px;font-size:11px}
+#waPlannerTree{overflow-x:auto;max-width:100%;min-width:0}#fcT11T12Calculator{min-width:0;max-width:100%;overflow:hidden}
+.uc{margin:14px 0;padding:14px;border-radius:16px;border:1px solid rgba(255,255,255,.14);background:#11151a;color:#fff}
+.uc h3{margin:0 0 6px}.uc small{color:#aab4c0}
+.uc select,.uc input{width:100%;box-sizing:border-box;padding:9px 6px;border-radius:9px;border:1px solid rgba(255,255,255,.2);background:#0b0e12;color:#fff;font-size:16px;min-width:0}
+.uc-piece{border:2px solid var(--q,#444);border-radius:14px;padding:10px;margin:10px 0}
+.uc-head{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+.uc-ico{width:46px;height:46px;flex:none;border-radius:12px;border:2px solid var(--q,#555c66);display:grid;place-items:center;font-size:24px;background:#0b0e12;overflow:hidden}
+.uc-ico img{width:100%;height:100%;object-fit:contain}
+.uc-two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.uc-two label{font-size:11px;color:#aab4c0;display:block}
+.uc-slot{display:grid;grid-template-columns:24px 1fr 14px 1fr;gap:6px;align-items:center;margin-top:6px;text-align:center}
+.uc-btn{width:100%;padding:13px;border-radius:12px;border:0;background:#c9302c;color:#fff;font:700 15px inherit;font-family:inherit;margin-top:10px}
+.uc-btn.alt{background:#232a33}
+.uc-flow{display:grid;grid-template-columns:1fr 20px 1fr;gap:6px;align-items:stretch;text-align:center}
+.uc-step{border:2px solid var(--q,#555c66);border-radius:12px;padding:8px 4px;font-size:13px;display:grid;justify-items:center;gap:4px}
+.uc-arrow{align-self:center;color:#ff4a43;font-weight:800}
+.uc-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.uc-chips span{background:#232a33;border-radius:8px;padding:4px 8px;font-size:12px}
+.uc-total{border:2px solid #c9302c;border-radius:16px;padding:12px;margin:12px 0;background:#170d0e}
+.uc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}.uc,.uc *{min-width:0;overflow-wrap:anywhere}
+#fcCalcResults,#fcT11T12Calculator .wa-summary-panel,#fcT11T12Calculator>*{min-width:0;max-width:100%;box-sizing:border-box}
+#fcCalcResults>.uc{padding:0;border:0;background:none}#fcCalcResults .uc-grid{grid-template-columns:1fr}#fcCalcResults .uc-grid b{font-size:18px}
+.uc-grid>div{background:#0b0e12;border-radius:10px;padding:9px}.uc-grid b{display:block;font-size:18px}.uc-grid em{font-style:normal;font-size:12px}
+.uc-bar{height:6px;border-radius:4px;background:#2a313a;overflow:hidden;margin:6px 0}.uc-bar i{display:block;height:100%;background:#ff4a43}
+</style>
+<script id="hq-calc-js">
+(function(){
+const fmt=n=>Math.round(n).toLocaleString('en-GB');
+const load=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return {}}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const COL={Green:'#3fa34d',Blue:'#2f7fe0',Purple:'#9b51e0',Gold:'#e0a021',Red:'#d83a34'};
+const BASE={Green:'Common',Blue:'Rare',Purple:'Epic',Gold:'Mythic',Red:'Legendary'};
+/* chief gear: cost to REACH each step [alloy, solution, plans, amber] */
+const G=[{label:'Not crafted',q:'',c:[0,0,0,0]}];
+const add=(q,tier,rows)=>rows.forEach((c,s)=>G.push({q,tier,label:q+(tier?' '+tier:'')+(s?' '+'★'.repeat(s):''),c}));
+add('Green','',[[1500,15,0,0],[3800,40,0,0]]);
+add('Blue','',[[7000,70,0,0],[9700,95,0,0],[0,0,45,0],[0,0,50,0]]);
+add('Purple','',[[0,0,60,0],[0,0,70,0],[6500,65,40,0],[8000,80,50,0]]);
+add('Purple','T1',[[10000,95,60,0],[11000,110,70,0],[13000,130,85,0],[15000,160,100,0]]);
+add('Gold','',[[22000,220,40,0],[23000,230,40,0],[25000,250,45,0],[26000,260,45,0]]);
+add('Gold','T1',[[28000,280,45,0],[30000,300,55,0],[32000,320,55,0],[35000,340,55,0]]);
+add('Gold','T2',[[38000,360,55,0],[43000,430,75,0],[45000,460,80,0],[48000,500,85,0]]);
+add('Red','',[[50000,530,85,10],[52000,560,90,10],[54000,590,95,10],[56000,620,100,10]]);
+add('Red','T1',[[59000,670,110,15],[61000,700,115,15],[63000,730,120,15],[65000,760,125,15]]);
+add('Red','T2',[[68000,810,135,20],[70000,840,140,20],[72000,870,145,20],[74000,900,150,20]]);
+add('Red','T3',[[77000,950,160,25],[80000,990,165,25],[83000,1030,170,25],[86000,1070,180,25]]);
+add('Red','T4',[[120000,1500,250,40],[140000,1650,275,40],[160000,1800,300,40],[180000,1950,325,40]]);
+add('Red','T5',[[200000,2100,350,60],[220000,2250,375,60],[240000,2400,400,60],[260000,2550,425,60]]);
+add('Red','T6',[[280000,2700,450,80],[300000,2850,475,80],[320000,3000,500,80],[340000,3150,525,80]]);
+/* Red and above: each star is built from sections. First 3 of 4 sections for Red..Red T3 (the 4th is the rest of the star); T4-T6 are 5 equal sections */
+const RED=[[12500,132,21,2],[13000,140,22,2],[13500,147,23,2],[14000,155,25,2],[14750,167,27,3],[15250,175,28,3],[15750,182,30,3],[16250,190,31,3],[17000,202,33,5],[17500,210,35,5],[18000,217,36,5],[18500,225,37,5],[19250,237,40,6],[20000,247,41,6],[20750,257,42,6],[21500,267,45,6]];
+{let r=0;const out=[];G.forEach(st=>{if(st.q!=='Red'){out.push(st);return}
+ const prev=out[out.length-1].full||out[out.length-1].label,first=RED[r++],n=first?4:5,eq=first||st.c.map(v=>v/5);
+ for(let s=1;s<n;s++)out.push({q:st.q,tier:st.tier,c:eq,label:`${prev} + ${s}/${n}`,base:prev,s,n});
+ out.push({q:st.q,tier:st.tier,full:st.label,label:st.label,c:st.c.map((v,k)=>v-eq[k]*(n-1))})});
+ G.length=0;G.push(...out)}
+/* charms: cost of each whole level [guides, designs, secrets], split into the in-game sections */
+const LV=[[0,0,0],[5,5,0],[40,15,0],[60,40,0],[80,100,0],[100,200,0],[120,300,0],[140,400,0],[200,400,0],[300,400,0],[420,420,0],[560,420,0],[580,450,15],[580,450,30],[600,500,45],[600,500,70],[650,550,100]];
+const C=[{c:[0,0,0],label:'None',L:0}];
+LV.forEach((c,L)=>{if(!L)return;const n=L<5?1:L<12?4:5;for(let s=1;s<=n;s++)C.push({c:c.map(v=>v/n),L:s===n?L:L-1,s:s===n?0:s,n,label:s===n?'Lv '+L:`Lv ${L-1} + ${s}/${n}`})});
+[17,18].forEach(L=>{for(let s=1;s<=9;s++)C.push({c:L===17?[85,70,15]:s===1?[100,90,20]:[150,130,20],L:s===9?L:L-1,s:s===9?0:s,n:9,label:s===9?'Lv '+L:`Lv ${L-1} + ${s}/9`})});
+const PIECES=[['Cap','Lancer','🪖'],['Watch','Lancer','⌚'],['Coat','Infantry','🧥'],['Pants','Infantry','👖'],['Ring','Marksman','💍'],['Weapon','Marksman','🔫']];
+const sum=(table,from,to)=>{const t=table[0].c.map(()=>0);for(let i=from+1;i<=to;i++)table[i].c.forEach((v,k)=>t[k]+=v);return t};
+const pips=x=>x.s?`<span class="uc-pips">${'●'.repeat(x.s)}${'○'.repeat(x.n-x.s)}</span>`:'';
+const opts=(n,label,v)=>Array.from({length:n},(_,i)=>`<option value="${i}"${i===v?' selected':''}>${label(i)}</option>`).join('');
+const itemName=(p,st)=>{try{const n=AB_GEAR_ITEM_NAMES[p],b=BASE[st.q];return n[b+' '+st.tier]||(st.tier==='T6'&&n[b+' T5'])||n[b]||p}catch(e){return p}};
+const ico=(emoji,q,art)=>`<div class="uc-ico" style="--q:${q||'#555c66'}">${art?`<img src="${art}" alt="" onerror="this.outerHTML='${emoji}'">`:emoji}</div>`;
+const art=name=>{try{return name==='g'?AB_GEAR_ART:AB_CHARM_ART}catch(e){return ''}};
+const chips=(names,vals)=>`<div class="uc-chips">${vals.map((v,i)=>v?`<span>${names[i]} <b>${fmt(v)}</b></span>`:'').join('')}</div>`;
+const totals=(title,names,vals,have)=>`<div class="uc-total"><b>📦 ${title}</b><div class="uc-grid">${vals.map((v,i)=>v?`<div><small>${names[i]}</small><b>${fmt(v)}</b><em style="color:${(have[i]||0)>=v?'#5fd47a':'#ff8a80'}">${(have[i]||0)>=v?'✓ You have enough':'Need '+fmt(v-(have[i]||0))+' more'}</em></div>`:'').join('')}</div></div>`;
+function calculator(id,title,intro,mats,body,results){
+ const box=document.createElement('div');box.className='uc';box.id=id;
+ const key='wos_'+id+'_v2',s=load(key);s.have=s.have||[];s.v=s.v||{};
+ const draw=()=>{box.innerHTML=`<h3>${title}</h3><small>${intro}</small>${body(s)}<h4>What you have <small>(optional)</small></h4><div class="uc-two">${mats.map((m,i)=>`<label>${m}<input type="number" min="0" inputmode="numeric" data-have="${i}" value="${s.have[i]||''}" placeholder="0"></label>`).join('')}</div><button type="button" class="uc-btn" data-do="apply">Apply &amp; calculate</button><button type="button" class="uc-btn alt" data-do="reset">Reset</button><div class="uc-out" aria-live="polite">${s.applied?results(s):''}</div>`};
+ box.addEventListener('change',e=>{const t=e.target;
+  if(t.dataset.have!==undefined)s.have[+t.dataset.have]=Math.max(0,+t.value||0);
+  else if(t.dataset.all){box.querySelectorAll(`select[data-side="${t.dataset.all}"]`).forEach(x=>{if(t.value!=='')s.v[x.dataset.k]=+t.value})}
+  else if(t.dataset.k)s.v[t.dataset.k]=+t.value;
+  s.applied=false;save(key,s);const y=scrollY;draw();scrollTo(0,y)});
+ box.addEventListener('click',e=>{const d=e.target.dataset.do;if(!d)return;
+  if(d==='reset'){s.v={};s.have=[];s.applied=false}else s.applied=true;
+  save(key,s);draw();if(s.applied)box.querySelector('.uc-out').scrollIntoView({behavior:'smooth'})});
+ draw();return box;
+}
+const GM=['Hardened Alloy','Polishing Solution','Design Plans','Lunar Amber'],CM=['Charm Guides','Charm Designs','Jewel Secrets'];
+const allRow=(n,label)=>`<div class="uc-two" style="margin-top:10px"><label>Set all current<select data-all="a"><option value="">Choose…</option>${opts(n,label,-1)}</select></label><label>Set all target<select data-all="b"><option value="">Choose…</option>${opts(n,label,-1)}</select></label></div>`;
+const gearBody=s=>allRow(G.length,i=>G[i].label)+PIECES.map(([p,troop,em],i)=>{const a=s.v['a'+i]||0,b=s.v['b'+i]||0,q=COL[G[Math.max(a,b)].q];return `<div class="uc-piece" style="--q:${q||'#444'}"><div class="uc-head">${ico(em,q,art('g'))}<div><b>${p}</b><br><small>${troop}</small></div></div><div class="uc-two">${[['a','Current',a],['b','Target',b]].map(([side,l,v])=>`<label>${l}<select data-k="${side}${i}" data-side="${side}">${opts(G.length,k=>G[k].label,v)}</select></label>`).join('')}</div></div>`}).join('');
+const gearOut=s=>{let total=[0,0,0,0],html='';PIECES.forEach(([p,troop,em],i)=>{const a=s.v['a'+i]||0,b=s.v['b'+i]||0;if(b<=a)return;const need=sum(G,a,b);need.forEach((v,k)=>total[k]+=v);
+ const step=x=>{const st=G[x],q=COL[st.q]||'#555c66';return `<div class="uc-step" style="--q:${q}">${ico(em,q,art('g'))}<b style="color:${st.q?q:'#aab4c0'}">${st.label}</b>${pips(st)}<small>${st.q?itemName(p,st):p}</small></div>`};
+ html+=`<div class="uc-piece" style="--q:#2a313a"><div class="uc-flow">${step(a)}<div class="uc-arrow">➜</div>${step(b)}</div>${chips(GM,need)}</div>`});
+ return html?totals('Total materials needed',GM,total,s.have)+html:'<p>Pick a target higher than the current level first.</p>'};
+const lv=i=>C[i].label;
+const charmBody=s=>allRow(C.length,lv)+PIECES.map(([p,troop,em],i)=>`<div class="uc-piece" style="--q:#2a313a"><div class="uc-head">${ico(em,'',art('c'))}<div><b>${p} charms</b><br><small>${troop} · current → target</small></div></div>${[0,1,2].map(j=>{const k=i+'_'+j;return `<div class="uc-slot"><b>${j+1}</b><select aria-label="${p} charm ${j+1} current" data-k="a${k}" data-side="a">${opts(C.length,lv,s.v['a'+k]||0)}</select><span>➜</span><select aria-label="${p} charm ${j+1} target" data-k="b${k}" data-side="b">${opts(C.length,lv,s.v['b'+k]||0)}</select></div>`}).join('')}</div>`).join('');
+const charmOut=s=>{let total=[0,0,0],html='';PIECES.forEach(([p,troop,em],i)=>{let piece=[0,0,0],rows='';[0,1,2].forEach(j=>{const a=s.v['a'+i+'_'+j]||0,b=s.v['b'+i+'_'+j]||0;if(b<=a)return;sum(C,a,b).forEach((v,k)=>{piece[k]+=v;total[k]+=v});
+ rows+=`<div class="uc-flow" style="margin-top:6px"><div class="uc-step">${lv(a)}${pips(C[a])}</div><div class="uc-arrow">➜</div><div class="uc-step" style="--q:#ff4a43">Charm ${j+1}: ${lv(b)}${pips(C[b])}</div></div>`});
+ if(rows)html+=`<div class="uc-piece" style="--q:#2a313a"><div class="uc-head">${ico(em,'',art('c'))}<b>${p}</b></div>${rows}${chips(CM,piece)}</div>`});
+ return html?totals('Total materials needed',CM,total,s.have)+html:'<p>Pick a target higher than the current level first.</p>'};
+
+/* War Academy: visual plan + one total for every troop, T11 and T12 */
+const TROOPS={infantry:['🛡️','Infantry'],lancer:['⚔️','Lancer'],marksman:['🏹','Marksman']};
+const WK=['shards','steel','rfc','fc','meat','wood','coal','iron','days'],WN=['FC Shards','Steel','Refined Fire Crystals','Fire Crystals','Meat','Wood','Coal','Iron'];
+function waPlan(){
+ const total={},groups=[],warn=new Set();WK.forEach(k=>total[k]=0);
+ ['t11','t12'].forEach(mode=>Object.keys(TROOPS).forEach(type=>{
+  const st=WA_STATE[mode][type];if(!st)return;const nodes=mode==='t11'?T11_NODES[type]:T12_NODES[type];
+  const cur=nodes.map((n,i)=>Math.min(st.c[i]||0,n[1])),want=cur.slice();
+  const raise=(i,to)=>{if(to<=want[i])return;want[i]=to;waPrereqs(mode,type,i).forEach(([p,need])=>raise(p,need))};
+  nodes.forEach((n,i)=>{const t=Math.min(st.t[i]||0,n[1]);if(t>cur[i])raise(i,t)});
+  const list=[];nodes.forEach((n,i)=>{if(want[i]<=cur[i])return;const cost={};WK.forEach(k=>cost[k]=0);
+   for(let l=cur[i]+1;l<=want[i];l++){const c=exactCost(mode,type,n[0],l);if(!c){warn.add(`${n[0]} Lv ${l}: cost not known yet, so it is not in the total.`);continue}WK.forEach(k=>{cost[k]+=c[k]||0;total[k]+=c[k]||0})}
+   list.push({name:n[0],from:cur[i],to:want[i],max:n[1],cost,pre:(st.t[i]||0)<=cur[i]})});
+  if(list.length)groups.push({mode,type,list})}));
+ return {total,groups,warn};
+}
+function waRender(){
+ const el=document.getElementById('fcCalcResults');if(!el)return;const {total,groups,warn}=waPlan();
+ if(!groups.length){el.innerHTML='<p>Tap a research node and set a target first.</p>';return}
+ const have=['shardStock','steelStock','rfcStock','fcStock','meatStock','woodStock','coalStock','ironStock'].map(i=>+document.getElementById(i)?.value||0);
+ const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+ el.innerHTML=`<div class="uc">${totals('Total materials needed',WN,WK.slice(0,8).map(k=>total[k]),have)}${total.days?`<p>⏱️ Base research time: <b>${total.days.toFixed(1)} days</b></p>`:''}${groups.map(g=>`<h4>${TROOPS[g.type][0]} ${g.mode==='t11'?'T11 Helios':'T12 Exalted'} ${TROOPS[g.type][1]}</h4>${g.list.map(n=>`<div class="uc-piece" style="--q:#2a313a"><div class="uc-head">${ico(TROOPS[g.type][0],'#ff4a43',`https://wos.h5joy-games.com/games/icon_tech_${g.mode==='t12'?'exalted-':''}${g.type}_${slug(n.name)}.webp`)}<div><b>${n.name}</b><br><small>Lv ${n.from} ➜ Lv ${n.to} of ${n.max}${n.pre?' · 🔒 needed first':''}</small></div></div><div class="uc-bar"><i style="width:${n.to/n.max*100}%"></i></div>${chips(WN,WK.slice(0,8).map(k=>n.cost[k]))}</div>`).join('')}`).join('')}${warn.size?`<p>⚠️ ${[...warn].join('<br>⚠️ ')}</p>`:''}</div>`;
+}
+window.applyWATargetsAndCalculate=function(){renderWarAcademyRows();waRender();document.getElementById('fcCalcResults').scrollIntoView({behavior:'smooth'})};
+/* the pop-up shows the cost of Current → Target, and every change updates the totals under the tree */
+function popCost(){
+ const m=document.getElementById('waNodeModal'),box=m&&m.querySelector('.wa-next-cost');if(!box)return;
+ const type=m.dataset.type,n=waNodeMeta(type,+m.dataset.i),a=+document.getElementById('waModalCurrent').textContent,b=+document.getElementById('waModalTarget').textContent,s=WK.map(()=>0);
+ for(let l=a+1;l<=b;l++){const c=exactCost(waMode==='t12'?'t12':'t11',type,n.name,l);if(c)WK.forEach((k,j)=>s[j]+=c[k]||0)}
+ box.innerHTML=b>a?`<span>Resources needed</span><b>Lv ${a} → ${b}</b>${chips(WN,s.slice(0,8))}`:'<span>Resources needed</span><small>Set a target higher than current.</small>';
+}
+const after=(name,fn)=>{const f=window[name];if(f)window[name]=function(...x){const r=f.apply(this,x);fn();return r}};
+['openWANode','waModalChange','waModalMax'].forEach(f=>after(f,popCost));
+['applyWANodeModal','applyWAQuickGoal'].forEach(f=>after(f,waRender));
+after('resetWAPlanner',()=>{document.getElementById('fcCalcResults').innerHTML=''});
+document.getElementById('fcT11T12Calculator')?.addEventListener('input',e=>{if(/Stock$/.test(e.target.id)&&document.querySelector('#fcCalcResults .uc'))waRender()});
+
+const wa=document.getElementById('fcT11T12Calculator');if(!wa)return;
+let at=wa;while(at.previousElementSibling&&!at.classList.contains('upgrade-group-head'))at=at.previousElementSibling;
+if(!at.classList.contains('upgrade-group-head'))at=wa;
+at.before(calculator('gearCalc','🧥 Chief Gear Calculator','Pick where each piece is now and where you want it, then press Apply. From Red upwards you can pick single sections (1/4, 1/5).',GM,gearBody,gearOut),
+ calculator('charmCalc','💎 Chief Charm Calculator','Three charms on each gear piece. From level 4 you can pick single sections. Set current and target, then press Apply.',CM,charmBody,charmOut));
+})();
+</script>
+<style id="hq-tidy">
+.hq-shut{display:none!important}.hq-dup{display:none!important}
+.page>.notice,.page .card>.notice{font-size:13px;line-height:1.5}
+.hq-fold{margin:6px 0!important;min-height:52px}.hq-fold+.card,.hq-fold+div{margin-top:4px}
+label:has(>input[type=checkbox]){display:flex!important;flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;text-align:left}
+label>input[type=checkbox]{width:20px!important;height:20px;flex:none;margin:0}
+@media(max-width:700px){#heroes>.grid-4,#heroes>.grid-3,#eventTabs{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+#heroes>.grid>*{margin:0!important;min-width:0}#eventTabs>*{min-width:0;width:100%!important;margin:0!important}}
+.hq-fold{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;box-sizing:border-box;margin:10px 0;padding:14px 16px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:#14181d;color:#fff;font:700 15px/1.3 inherit;font-family:inherit;text-align:left;cursor:pointer;grid-column:1/-1}
+.hq-fold:after{content:'＋';color:#ff4a43;font-size:20px}.hq-fold[aria-expanded=true]:after{content:'－'}
+body.frost .hq-fold,body.frost .hq-switch button{background:#fff;color:#111;border-color:#bbb}
+.hq-switch{display:flex;gap:8px;margin:12px 0}
+.hq-switch button{flex:1;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:#14181d;color:#fff;font:700 14px inherit;font-family:inherit}
+body .hq-switch button[aria-current=page]{background:#c9302c!important;border-color:#c9302c!important;color:#fff!important}
+.hq-find{width:100%;box-sizing:border-box;padding:13px 14px;margin:8px 0;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:#0d1014;color:#fff;font-size:16px}
+#nav [data-page="events"],#mobileNav button[onclick="go('events')"]{display:none!important}
+</style>
+<script id="hq-tidy-js">
+(function(){
+const open=new Set(),seen=new Set();
+/* [what, button name (blank = its own heading), open to start with] */
+const LISTS=[['#heroGrid','👤 All heroes'],['#heroes>.card'],['#joinerTierPanel','🤝 Joiner tier lists'],
+['#eventPlanner>.card'],['#eventPlanner>.event-grid','🪖 Command roles'],['#events>.notice','ℹ️ About these planners'],['#events>.card'],
+['#upgrade>.notice'],['#upgradeAudit','🧭 How the Upgrade Lab works'],['#gearCalc','🧥 Chief Gear Calculator'],['#charmCalc','💎 Chief Charm Calculator'],['#upgrade .account-builder','⚔️ Account builder'],['#fcT11T12Calculator','🔥 War Academy calculator'],['#upgradePlanner','🎯 Target planner'],
+['#guides>.notice','ℹ️ About these guides'],['#guides>.card',null,'first'],['#guides>.grid-3','🧭 Quick links',true],['#guides>.grid-2>.card'],['#mw-resources','🛒 Resource & shop guides'],
+['#mywos>.mywos-hero','🧠 About My WOS'],['#mywos>.card:not(.mywos-hero)'],['.mywos-pane>.card',null,'first'],['.mywos-pane>.grid>.card'],
+['#dashboard .home-dashboard-grid:nth-of-type(n)>.card',null,'first'],['#dashboard>.home-command-card'],['#dashboard .home-bottom-grid>.card'],
+['#command>.card',null,'first'],['#command>.command-grid>.card'],['#command>.grid>.card']];
+function fold(el,label,start){
+ if(el.previousElementSibling&&el.previousElementSibling.classList.contains('hq-fold'))return;
+ if(el.style.display==='none'||el.classList.contains('sticky-controls'))return;
+ let h=el.querySelector('h1,h2,h3,h4');const own=!label;label=label||(h&&h.textContent.trim());
+ if(!label&&el.classList.contains('notice')){h=el.querySelector('b');label=h&&h.textContent.replace(/:\s*$/,'').trim();if(label&&/^[A-Za-z]/.test(label))label='ℹ️ '+label}
+ if(!label)return;
+ if(start==='first')start=el.parentElement.querySelector(':scope>.card')===el&&!el.parentElement.previousElementSibling?.matches('.home-dashboard-grid');
+ if(own&&h&&/^H[2-4]$/.test(h.tagName))h.classList.add('hq-dup');
+ const key=(el.closest('.page')||{}).id+'|'+label;if(start&&!seen.has(key))open.add(key);seen.add(key);
+ const b=document.createElement('button');b.type='button';b.className='hq-fold';b.textContent=label;
+ const set=o=>{el.classList.toggle('hq-shut',!o);b.setAttribute('aria-expanded',o);o?open.add(key):open.delete(key)};
+ b.onclick=()=>set(el.classList.contains('hq-shut'));el.hqOpen=()=>set(true);el.before(b);set(open.has(key));
+}
+function apply(){
+ document.querySelectorAll('.hq-fold').forEach(b=>{if(!b.nextElementSibling)b.remove()});
+ LISTS.forEach(([s,l,o])=>document.querySelectorAll(s).forEach(e=>fold(e,l,o)));
+}
+/* jump links open the section they point at */
+const jump=Element.prototype.scrollIntoView;
+Element.prototype.scrollIntoView=function(a){for(let e=this;e;e=e.parentElement)if(e.hqOpen)e.hqOpen();const f=this.querySelector&&this.querySelector('.hq-shut');if(f&&f.hqOpen)f.hqOpen();return jump.call(this,a)};
+function events(){
+ ['events','other-events'].forEach(id=>{const p=document.getElementById(id);if(!p)return;
+  const d=document.createElement('div');d.className='hq-switch';
+  [['other-events','🎯 All events'],['events','⚔️ PvP events']].forEach(([to,txt])=>{const b=document.createElement('button');b.type='button';b.textContent=txt;if(to===id)b.setAttribute('aria-current','page');b.onclick=()=>go(to);d.appendChild(b)});
+  const art=p.querySelector(':scope>.wos-art-banner');art?art.after(d):p.prepend(d)});
+ const g=document.querySelector('#other-events .other-event-grid');
+ if(g){const i=document.createElement('input');i.type='search';i.className='hq-find';i.placeholder='🔎 Find an event…';i.setAttribute('aria-label','Find an event');
+  const more=document.createElement('button');more.type='button';more.className='hq-fold';more.setAttribute('aria-expanded','false');let all=false;
+  const show=()=>{const q=i.value.toLowerCase().trim(),c=[...g.querySelectorAll('.other-event-card')];c.forEach((e,k)=>e.classList.toggle('hq-shut',q?!e.textContent.toLowerCase().includes(q):!all&&k>=10));more.style.display=q?'none':'';more.textContent=all?'Show fewer':'Show all '+c.length+' events';more.setAttribute('aria-expanded',all)};
+  i.oninput=show;more.onclick=()=>{all=!all;show()};g.before(i);g.after(more);show()}
+ const m=document.querySelector(`#mobileNav button[onclick="go('other-events')"]`);if(m)m.innerHTML='⚔️<br>Events';
+}
+function mark(){if(document.querySelector('#events.active'))document.querySelectorAll(`#mobileNav button[onclick="go('other-events')"],#nav [data-page="other-events"]`).forEach(b=>b.classList.add('active'))}
+addEventListener('load',()=>{events();apply();mark();
+ let q;new MutationObserver(()=>{clearTimeout(q);q=setTimeout(()=>{apply();mark()},60)}).observe(document.querySelector('.app')||document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+});
+})();
+</script>
 </body></html>
